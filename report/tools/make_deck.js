@@ -54,7 +54,6 @@ function mk(master, section, title, notes, ring = true) {
     else ripples(s, 12.9, 0.2, [0.6, 1.1, 1.6, 2.1], HEX.aqua, 70);
   }
   s.addText(title, { placeholder: "title" });
-  if (notes) s.addNotes(notes);
   return s;
 }
 function subRuns(str, o = {}) {
@@ -98,8 +97,7 @@ pres.addSection({ title: "Introduction" });
   s.addText("Recovering scenes seen through wavy water, without deep learning", { isTextBox: true, x: 0.8, y: 3.1, w: 7.4, h: 1.2, fontSize: 26, color: "CFEFF0", margin: 0, valign: "top" });
   s.addText("Digital Image Processing course project", { isTextBox: true, x: 0.8, y: 4.6, w: 7, h: 0.4, fontSize: 16, color: HEX.aqua, margin: 0 });
   s.addText("Asritha Singam, Sai Ritvik Uppuganti, Mididoddi Sai Poojith", { isTextBox: true, x: 0.8, y: 5.55, w: 8, h: 0.4, fontSize: 16, color: "FFFFFF", margin: 0 });
-  s.addText("International Institute of Information Technology Hyderabad", { isTextBox: true, x: 0.8, y: 5.95, w: 8, h: 0.4, fontSize: 14, color: HEX.grey, margin: 0 });
-  s.addNotes("One image from many wobbling frames, using only classical methods. We build the pipeline in stages, measure each stage on the same inputs, and finish with a recording we made ourselves.");
+  s.addText("International Institute of Information Technology Hyderabad", { isTextBox: true, x: 0.8, y: 5.95, w: 8, h: 0.4, fontSize: 14, color: HEX.grey, margin: 0 });
 }
 
 // ---------------- Slide 2: problem
@@ -323,8 +321,7 @@ pres.addSection({ title: "Wrap up" });
     s.addText([{ text: h, options: { bold: true, color: HEX.aqua, fontSize: 20, breakLine: true } }, { text: t, options: { color: "FFFFFF", fontSize: 16 } }],
       { isTextBox: true, x: 0.7, y: 1.7 + i * 1.2, w: 8.6, h: 1.05, margin: 0, valign: "top", paraSpaceAfter: 3 });
   });
-  s.addText("Code and results: github.com/rtvk2/unrippling", { isTextBox: true, x: 0.7, y: 6.65, w: 8, h: 0.4, fontSize: 14, color: HEX.grey, margin: 0 });
-  s.addNotes("Close on the main message: registration recovers detail, the best method depends on the scene, and the sparse branch needs enough tracks.");
+  s.addText("Code and results: github.com/rtvk2/unrippling", { isTextBox: true, x: 0.7, y: 6.65, w: 8, h: 0.4, fontSize: 14, color: HEX.grey, margin: 0 });
 }
 
 (async () => {

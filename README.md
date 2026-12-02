@@ -83,6 +83,28 @@ python -m comparison.compare comparison/results/checker/9d47ebe6af67
 
 Stages 3 and 4 accept `--branch fourier` or `--branch optical_flow` and `--registered PATH` pointing at the corresponding saved Stage 5 or 2 run. Match the source, frame count and dimensions. Input fingerprints are checked before reusing a stack. Data directories and all 14 supported public sequence names are listed in [data/README.md](data/README.md) and the [dataset inventory](docs/dataset_inventory.md).
 
+## Project plan coverage
+
+How each item of the original project plan was handled. Section and table numbers refer to [report_.pdf](report_.pdf).
+
+| Plan item | Outcome | Where |
+|---|---|---|
+| Minimum pipeline: baselines, iterative registration, robust PCA, lucky patch fusion | Implemented and evaluated on public, synthetic and our own data. | Sections 2, 4 to 7; `stage_1/` to `stage_4/` |
+| Sparse Fourier motion recovery (stretch goal) | Implemented with our own FISTA solver and evaluated on every public clip. | Section 2.5; `stage_5/` |
+| Runs sorted by distortion level | Controlled sweep at 1, 2, 3 and 6 pixels RMS, MFIR strength levels and displacement bins. | Section 5.3, Tables 6 to 10 |
+| Comparison with grid registration and the learned methods of the MFIR benchmark | Published values are taken from the paper and no model is retrained. Realigned fusion has higher PSNR than grid registration and DATUM at every strength (Table 9). Diffusion model, see below. | Section 6.4 |
+| Reimplementation of James et al. | Reimplemented and run on the same public videos. That paper reports normalised mutual information and relative RMSE, so we score with PSNR, SSIM and LPIPS as the benchmark does and do not place our numbers beside theirs. | Sections 3 and 4 |
+| Improvement from patch fusion on our own videos | Fusion lowers LPIPS on the public sequences (Table 1) but not on our recordings, where V2 scores below the registered average. Our footage is in the strongly distorted regime (mean displacement 18.6 source pixels), where Section 5.3 shows patch selection magnifying warp errors, and V2 improves with more frames (Table 14). | Sections 4.1, 7 |
+| About one minute per 256 x 256 clip on a laptop CPU | Met for the public clips (under 12 s on average) and for optical flow on our recordings (14 to 40 s at 200 frames). Fourier registration takes 54 to 69 s at 200 frames and 6.5 to 8.2 s at 50 frames. | Section 4.5, Table 15 |
+| Where the classical pipeline breaks, with examples | Six surviving tracks at 6 pixels RMS, patch selection magnifying warp errors, extreme MFIR strength, and 15 tracks in our second window. | Sections 5.3, 6.5, 7, 8 |
+| Data: James et al. and Tian and Narasimhan videos | Six CompressiveFlows clips, including Middle and Small, which the distribution credits to Tian and Narasimhan. | Section 3.1; `data/` |
+| Data: the MFIR benchmark | Evaluated with our earlier optical-flow pipeline on 128 conditions. The five-stage pipeline was not run on the official data: the archive is 43.8 GB and its public assets are composite GIFs rather than separable wave and reference pairs (see [dataset inventory](docs/dataset_inventory.md)). | Section 6 |
+| Data: our own videos | A calm and a rippled recording of one floating bottle label (3840 x 2160, 60 frames/s) give the clean and distorted pair of the still-then-disturbed protocol. The label replaces the printed tray text, and the drift of the floating bottle is handled by aligning the reference on the label. The recordings are in `vids/` of the submission archive (too large for this repository). | Section 7 |
+| MATLAB reference code of James et al. | Used to specify the numerical design ([audit](docs/audit.md)); not run on our recordings. The Fourier branch is checked with independent operator and solver tests instead ([tests](docs/test_summary.txt)). | Section 2.5 |
+| Deliverables: implementation, own dataset, result tables, before and after images and videos | Code in `stage_*/`, `utils/`, `comparison/` and `main.py`; the recordings in `vids/`; metric tables in `comparison/results/`; figures in the report; one before and after video per window in [demo_videos/](demo_videos/). | Report; `demo_videos/` |
+
+**Diffusion-based method of the benchmark.** Averaging the four wave types in Tables 1 and 2 of the benchmark paper gives, for its stronger variant (A3), 24.17 dB and 0.137 LPIPS at low amplitude and 19.95 dB and 0.207 at high amplitude. The grid registration and DATUM rows of Table 9 are averages of the same tables. At low amplitude our realigned fusion (36.35 dB, 0.032) is ahead on both measures. At high amplitude grid registration scores 14.28 dB against 19.95 dB for the diffusion model, a gap of 5.67 dB, and our 17.50 dB closes 3.22 dB of it, about 57%, while our LPIPS of 0.387 stays above its 0.207. The paper gives medium and extreme amplitude per wave type, and its evaluation set is a fixed subset of 60 combinations in each of 16 benchmarks, so these are comparisons of reported numbers and not paired results.
+
 ## Submission structure
 
 | Directory | Contents |
@@ -94,6 +116,8 @@ Stages 3 and 4 accept `--branch fourier` or `--branch optical_flow` and `--regis
 | docs/ | Mathematical methodology, dataset information and experimental verification |
 | tests/ | Automated tests for all five stages |
 | report_.pdf | Final course project report |
+| demo_videos/ | Before and after videos for the two windows of our own recording |
+| vids/ | Own calm and rippled recordings (in the submission archive only, because of their size) |
 | requirements.txt, pyproject.toml | Dependencies, install and test configuration |
 
 [Pipeline mathematics and references](docs/pipeline.md) · [Cross-branch audit](docs/branch_comparison.md) · [Tests](docs/test_summary.txt)

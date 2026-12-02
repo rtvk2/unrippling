@@ -26,9 +26,9 @@ The original four files totaled 19,967,544 bytes. The eight additional full asse
 | Method family | Verified public | Generated conditions | Additional refinement cases |
 |---|---:|---:|---:|
 | Each of the eight main methods | 6 | 4 | separate below |
-| Optical V1 and V3 separately | 6 each | 4 each | — |
-| Fourier V1 / V3 | 6 each | 4 / 3 | — |
-| Refined Fourier average, RPCA, V2 fusion | — | — | 6 each |
-| Official MFIR, consolidated methods | 0 | — | — |
+| Optical V1 and V3 separately | 6 each | 4 each | n/a |
+| Fourier V1 / V3 | 6 each | 4 / 3 | n/a |
+| Refined Fourier average, RPCA, V2 fusion | n/a | n/a | 6 each |
+| Official MFIR, consolidated methods | 0 | n/a | n/a |
 
 Main reports 128 MFIR conditions on four background identities with six earlier methods and 14 James videos in a separate analysis. No independently inspectable per-clip sweep results were committed. The official compressed archive is 43.813 GB. Its accessible GitHub assets are composite GIFs, not independently downloadable official wave/reference pairs. The full compressed archive was not present in this cloud workspace. See the [dataset-claim audit](branch_comparison.md) for the official subset, reported extraction, scope and evidence limitations.

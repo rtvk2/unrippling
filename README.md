@@ -49,7 +49,7 @@ Mean across the six public sequences, each receiving equal weight:
 | Fourier RPCA | 25.4529 | 0.8672 | 0.1223 | 11.3792 |
 | Fourier fusion V2 | 24.1833 | 0.8422 | 0.1227 | 9.3009 |
 
-Fourier RPCA had the highest mean PSNR and SSIM and led PSNR on five of six videos. Farnebäck V2 fusion had the lowest mean LPIPS among the eight methods. V3 lowered LPIPS against V2 in all 12 public branch–clip pairs, with PSNR gains in 10. It is a useful option when confidence exists. V2 also works on refined fields and when too few tracks survive. Refinement improved PSNR for all 18 tested Fourier outputs. At extreme generated distortion Fourier V2 fell below the mean, with just six usable tracks.
+Fourier RPCA had the highest mean PSNR and SSIM and led PSNR on five of six videos. Farnebäck V2 fusion had the lowest mean LPIPS among the eight methods. V3 lowered LPIPS against V2 in all 12 public branch-clip pairs, with PSNR gains in 10. It is a useful option when confidence exists. V2 also works on refined fields and when too few tracks survive. Refinement improved PSNR for all 18 tested Fourier outputs. At extreme generated distortion Fourier V2 fell below the mean, with just six usable tracks.
 
 ![Six-sequence averages by metric](comparison/results/course/public_means.png)
 

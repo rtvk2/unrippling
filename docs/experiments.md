@@ -43,7 +43,7 @@ Fourier RPCA leads the eight prespecified methods in PSNR on five videos. On Vis
 | Fourier fusion V2 | 24.1833 | 0.8422 | 0.1227 | 9.3009 |
 | Fourier fusion V3 | 24.4301 | 0.8487 | 0.1165 | 9.3613 |
 
-V3 beats V2 in LPIPS on all 12 public branch–clip pairs, in PSNR on 10/12 and in SSIM on 11/12. The exceptions in PSNR are Eye with optical flow and Cartoon with Fourier registration. V3 is a reasonable development choice when confidence is available and perceptual similarity is the priority. Keep V2 as the reproducible course comparison default: it applies to both unrefined and refined stacks and to clips with sparse support. All V2 and V3 scores come from the same per-branch stack. Refined Fourier lacks an independently estimated confidence map.
+V3 beats V2 in LPIPS on all 12 public branch-clip pairs, in PSNR on 10/12 and in SSIM on 11/12. The exceptions in PSNR are Eye with optical flow and Cartoon with Fourier registration. V3 is a reasonable development choice when confidence is available and perceptual similarity is the priority. Keep V2 as the reproducible course comparison default: it applies to both unrefined and refined stacks and to clips with sparse support. All V2 and V3 scores come from the same per-branch stack. Refined Fourier lacks an independently estimated confidence map.
 
 ## Polynomial refinement
 

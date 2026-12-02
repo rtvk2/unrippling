@@ -95,7 +95,7 @@ pres.addSection({ title: "Introduction" });
   ripples(s, 10.2, 4.2, [0.7, 1.3, 1.9, 2.5, 3.1, 3.7, 4.3], HEX.aqua, 55);
   s.addText("Un-Rippling", { placeholder: "title" });
   s.addText("Recovering scenes seen through wavy water, without deep learning", { isTextBox: true, x: 0.8, y: 3.1, w: 7.4, h: 1.2, fontSize: 26, color: "CFEFF0", margin: 0, valign: "top" });
-  s.addText("Digital Image Processing course project", { isTextBox: true, x: 0.8, y: 4.6, w: 7, h: 0.4, fontSize: 16, color: HEX.aqua, margin: 0 });
+  s.addText("Digital Image Processing Course Project", { isTextBox: true, x: 0.8, y: 4.6, w: 7, h: 0.4, fontSize: 16, color: HEX.aqua, margin: 0 });
   s.addText("Asritha Singam, Sai Ritvik Uppuganti, Mididoddi Sai Poojith", { isTextBox: true, x: 0.8, y: 5.55, w: 8, h: 0.4, fontSize: 16, color: "FFFFFF", margin: 0 });
   s.addText("International Institute of Information Technology Hyderabad", { isTextBox: true, x: 0.8, y: 5.95, w: 8, h: 0.4, fontSize: 14, color: HEX.grey, margin: 0 });
 }

@@ -1,0 +1,394 @@
+\section{Experimental Design and Evaluation}
+
+\subsection{CompressiveFlows Dataset}
+The public CompressiveFlows distribution~\cite{james2019} contains 14 paired sequences. We selected three captured Real1
+scenes (Checker, Cartoon and Eye), two captured Real2 scenes (Middle and Small) and the authors' simulated Vision scene.
+Each contributes the first 100 of 101 frames. We centre-crop each video and its reference to a square and resize to
+$256^2$.
+
+\subsection{Controlled Synthetic Dataset}
+A controlled experiment uses the same Cameraman reference, seed 0 and twenty $128^2$ frames per amplitude. Independent
+Gaussian displacement fields are smoothed at standard deviation eight pixels, centred in time and scaled to RMS magnitudes
+of 1, 2, 3 and 6 pixels. Sampling the clean image on these grids produces four related sequences. This design isolates
+amplitude but limits generalisation to other scenes.
+
+\subsection{Experimental Configuration}
+The 600 public and 80 synthetic frame instances yield 40 primary and 40 baseline reconstructions. A further 39 fusion
+ablations and 18 refined outputs bring the total to 137. Methods within a case share observations and target. A separate
+configuration enables residual polynomial refinement. Ground truth enters only after reconstruction. The MFIR experiments
+are described in Section~\ref{sec:mfir}.
+
+\subsection{Evaluation Metrics}
+Let $J$ and $\widehat J$ be reference and output in $[0,1]$ and let $n$ be the scored pixel count. We exclude four pixels
+on each edge before computing
+\begin{align}
+\mathrm{MSE}&=n^{-1}\sum_x\bigl(J(x)-\widehat J(x)\bigr)^2,\nonumber\\
+\mathrm{PSNR}&=10\log_{10}(1/\mathrm{MSE}),\label{eq:psnr}\\
+\mathrm{SSIM}&=\frac{(2\mu_J\mu_{\widehat J}+C_1)(2\sigma_{J\widehat J}+C_2)}
+{(\mu_J^2+\mu_{\widehat J}^2+C_1)(\sigma_J^2+\sigma_{\widehat J}^2+C_2)}.\label{eq:ssim}
+\end{align}
+SSIM~\cite{wang2004} averages local values based on window means, variances, covariance and stabilising constants. For
+LPIPS, we replicate grayscale to three channels, map to $[-1,1]$ and aggregate learned channel-weighted squared
+differences between normalised VGG features~\cite{zhang2018}. Higher PSNR and SSIM indicate greater agreement, and lower
+LPIPS indicates closer feature representations. A sharp edge displaced by one pixel can score worse in PSNR than a blurred
+edge at the correct centre, and supplied references can themselves be slightly displaced. We apply no output-specific
+shift correction.
+
+Runtime is measured in restoration seconds per clip on a two-vCPU AMD EPYC Linux environment. Each downstream total
+includes its registration once and excludes decoding and LPIPS, since adding the totals would charge a shared stack
+several times.
+
+\section{Reconstruction Results and Discussion}
+\label{sec:results}
+
+\subsection{Overall Eight-Method Comparison}
+\begin{table}[t]
+\centering
+\caption{CompressiveFlows, eight principal methods. Each of the six sequences has equal weight. Bold marks the best
+displayed value per metric.}
+\label{tab:overall}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Method & PSNR (dB) \up & SSIM \up & LPIPS \dn & Time (s) \dn \\
+\midrule
+Mean             & 20.04 & 0.5835 & 0.4647 & \textbf{0.005} \\
+Median           & 19.82 & 0.6472 & 0.3722 & 0.130 \\
+Flow average     & 23.06 & 0.8365 & 0.1178 & 6.213 \\
+Flow RPCA        & 23.04 & 0.8406 & 0.1051 & 8.554 \\
+Flow fusion V2   & 22.60 & 0.8320 & \textbf{0.0941} & 6.470 \\
+Fourier average  & 25.18 & 0.8501 & 0.1493 & 9.057 \\
+Fourier RPCA     & \textbf{25.45} & \textbf{0.8672} & 0.1223 & 11.379 \\
+Fourier fusion V2& 24.18 & 0.8422 & 0.1227 & 9.301 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fourier RPCA gained 5.42~dB over the unregistered mean and achieved the highest PSNR on five of six clips. On the Fourier
+stack, RPCA gained 0.27~dB over registered averaging and improved SSIM and LPIPS. On the dense stack, RPCA changed mean
+PSNR by only $-0.03$~dB but lowered LPIPS from 0.1178 to 0.1051. Flow V2 reduced LPIPS further to 0.0941 while giving up
+0.46~dB relative to the flow average.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_public_bars.png}
+\caption{Public means across the six sequences, with the four metrics shown separately. Grey denotes temporal baselines, teal optical flow and rust Fourier registration.}
+\label{fig:public}
+\end{figure}
+
+\subsection{Vision Sequence: Reconstruction and Quantitative Results}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_vision_panels.png}
+\caption{Vision, simulated text. Ten full-frame panels share one scale.}
+\label{fig:visionpanels}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_vision_bars.png}
+\caption{Measured performance on Vision. Grey denotes temporal baselines, teal optical flow and rust Fourier registration.}
+\label{fig:visionbars}
+\end{figure}
+
+\subsection{Middle Sequence: Reconstruction and Quantitative Results}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_middle_panels.png}
+\caption{Middle, captured tank footage. Ten full-frame panels share one scale.}
+\label{fig:middlepanels}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_middle_bars.png}
+\caption{Measured performance on Middle. Grey denotes temporal baselines, teal optical flow and rust Fourier registration.}
+\label{fig:middlebars}
+\end{figure}
+
+\subsection{Comparative Performance Analysis}
+On Vision, the input text is sharp locally but follows curved baselines, and the median removes much of the contrast
+because a given letter occupies different pixels over time. Flow V2 gives 20.04~dB and LPIPS 0.026, while Fourier RPCA
+gives 17.21~dB and LPIPS 0.172. We did not examine which tracks caused this gap.
+
+On Middle, Fourier RPCA reaches 25.24~dB and SSIM 0.8542, and dense-flow RPCA reaches 22.54~dB and SSIM 0.8049, yet the
+dense-flow LPIPS is slightly lower. Flow V2 yields the closest feature representation (0.1475) among the eight. The
+reversal between Figures~\ref{fig:visionpanels} and~\ref{fig:middlepanels} shows that the six-clip mean conceals differences in how
+well each model suits a particular scene.
+
+\begin{table}[t]
+\centering
+\caption{Primary outputs by public sequence, PSNR (dB, \up) / LPIPS (\dn).}
+\label{tab:seq}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Sequence & Flow RPCA & Flow V2 & Fourier RPCA & Fourier V2 \\
+\midrule
+Checker & 18.61 / 0.080 & 18.42 / 0.074 & \textbf{23.81} / \textbf{0.073} & 22.21 / 0.093 \\
+Middle  & 22.54 / 0.155 & 22.01 / \textbf{0.147} & \textbf{25.24} / 0.159 & 23.12 / 0.191 \\
+Cartoon & 23.80 / 0.140 & 22.82 / 0.119 & \textbf{28.98} / 0.102 & 28.07 / \textbf{0.084} \\
+Eye     & 27.14 / 0.062 & 26.66 / 0.065 & \textbf{31.06} / \textbf{0.031} & 29.34 / 0.055 \\
+Small   & 26.18 / 0.154 & 25.65 / \textbf{0.133} & \textbf{26.41} / 0.197 & 25.55 / 0.179 \\
+Vision  & 19.95 / 0.040 & \textbf{20.04} / \textbf{0.026} & 17.21 / 0.172 & 16.80 / 0.135 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At fixed RPCA reconstruction, changing from dense to sparse registration increases PSNR on Middle by 2.71~dB and decreases
+it on Vision by 2.74~dB. Likewise, the lowest LPIPS and the highest PSNR can belong to different reconstructions of the
+same stack: a method that reproduces edge position accurately need not produce the closest feature representation.
+
+\subsection{Computational Runtime Analysis}
+Across the six public sequences, the optical and Fourier averages take 6.21 and 9.06 seconds, respectively. Given an
+optical stack, V2 fusion adds about 0.26 seconds and RPCA adds 2.34 seconds, using differences of the unrounded mean
+totals. Patch fusion therefore gives the lowest public mean LPIPS with only a small increment over dense registration time.
+
+\begin{table}[t]
+\centering
+\caption{Single-clip laptop timings in seconds (\dn) from the earlier optical-flow experiments. Bold marks the faster
+device within each matched RPCA measurement. Times were measured on a 12-thread Ryzen CPU and an RTX 4050 laptop GPU.}
+\label{tab:laptop}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Component & James (101 fr.) & MFIR (199 fr.) \\
+\midrule
+Median                          & 7  & 11 \\
+Dense registration (CPU)        & 14 & 57 \\
+RPCA (CPU / GPU)                & 35 / \textbf{7} & 66 / \textbf{20} \\
+Local realignment (CPU)         & 24 & 43 \\
+Patch fusion (CPU)              & 1  & 2 \\
+Reg. + realign. + fusion & 39 & 102 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The clips in Table~\ref{tab:laptop} are approximately $512\times600$ and $512^2$ pixels, respectively. The timings in
+Table~\ref{tab:overall} use a different CPU, smaller inputs and different method configurations. The GPU timings refer to
+the RPCA component, and end-to-end realigned fusion was CPU-based.
+
+\section{Ablation Studies and Distortion Sensitivity}
+\label{sec:ablation}
+
+\subsection{Comparison of Lucky Patch Fusion V1, V2 and V3}
+\begin{table}[t]
+\centering
+\caption{CompressiveFlows fusion ablation, means over six sequences. Bold compares variants within each registration
+branch.}
+\label{tab:fusion}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Method & PSNR (dB) \up & SSIM \up & LPIPS \dn & Time (s) \dn \\
+\midrule
+Flow fusion V1    & 22.55 & 0.8285 & 0.0971 & \textbf{6.459} \\
+Flow fusion V2    & 22.60 & 0.8320 & 0.0941 & 6.470 \\
+Flow fusion V3    & \textbf{22.62} & \textbf{0.8339} & \textbf{0.0921} & 6.499 \\
+Fourier fusion V1 & 23.67 & 0.8242 & 0.1364 & \textbf{9.299} \\
+Fourier fusion V2 & 24.18 & 0.8422 & 0.1227 & 9.301 \\
+Fourier fusion V3 & \textbf{24.43} & \textbf{0.8487} & \textbf{0.1165} & 9.361 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adding confidence to V2 improves LPIPS on all 12 public branch-clip pairs, PSNR on ten and SSIM on eleven. The PSNR
+exceptions are flow on Eye and Fourier on Cartoon. Fourier benefits more on average from adding similarity to sharpness
+alone, and correlation supplies a check against selecting a sharp but displaced edge. These results use a fixed candidate
+stack and six scenes.
+
+\subsection{Effect of Polynomial Refinement}
+\begin{table}[t]
+\centering
+\caption{Residual polynomial refinement, means across six CompressiveFlows sequences. Bold compares the three refined
+reconstructions.}
+\label{tab:refine}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Method & PSNR (dB) \up & SSIM \up & LPIPS \dn & Time (s) \dn \\
+\midrule
+Fourier average   & 26.19 & 0.8966 & 0.0953 & \textbf{5.608} \\
+Fourier RPCA      & \textbf{26.30} & \textbf{0.9038} & 0.0863 & 7.879 \\
+Fourier fusion V2 & 25.71 & 0.8965 & \textbf{0.0807} & 5.874 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to each corresponding unrefined method, residual polynomial flow improves PSNR and LPIPS on all 18 comparisons.
+The RPCA SSIM on Checker decreases slightly. Fourier RPCA increases from 25.45 to 26.30~dB on average. The unrefined timing
+includes two extra half-track fits for V3 confidence, and refined runs omit these fits, so the difference in total runtime
+cannot identify refinement overhead.
+
+\subsection{Controlled Synthetic Distortion Analysis}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/sweep-000.png}
+\caption{Measured changes across imposed RMS motion on Cameraman. Each amplitude scales the same motion realisation.}
+\label{fig:sweep}
+\end{figure}
+
+At one pixel, flow RPCA achieves 33.65~dB and Fourier RPCA 33.04~dB. At six pixels they fall to 22.54 and 20.50~dB. Only
+six tracks survive in the extreme case. Both Fourier component fits reach the 500-iteration limit above the stationarity
+threshold, and Fourier V3 lacks the eight tracks required for stability estimation. Fourier V2 still outputs an image, at
+16.85~dB versus 20.09~dB for the mean. A single scene cannot separate insufficient spatial constraints, model mismatch and
+optimisation error.
+
+\subsection{Analysis and Discussion}
+The ablations test three distinct error sources. Similarity and confidence change which existing observations vote, and
+residual polynomial correction can move a vote to a better coordinate. Neither supplies an unobserved edge. The six-pixel
+case shows the consequence: selecting a subset can magnify the effect of a poor warp when few features constrain it.
+
+\section{MFIR Benchmark Evaluation}
+\label{sec:mfir}
+
+\subsection{Dataset Description and Experimental Setup}
+The Refractive Multi-Frame Image Restoration benchmark~\cite{shugaev2026} combines clean backgrounds with time-varying
+surface normals. The 43.813~GB archive supplies assets for rendering. Thirty backgrounds, ten profiles per family, four
+wave families and four amplitudes give 4,800 possible combinations, and the published comparison specifies 960.
+Table~\ref{tab:mfir128} gives our earlier six-method optical experiment on 128 selected combinations, whose measurements
+apply to that optical implementation. Fourier results in this report come from the separate experiments of
+Sections~\ref{sec:results} and~\ref{sec:ablation}. The 128-condition design crossed shallow, ocean, ripple and sine waves with profiles 6 and 10,
+backgrounds 8, 10, 12 and 14, and four strengths. Each rendered clip has 199 frames of $512^2$ pixels. The earlier shallow
+test crossed profile 6, backgrounds 8 to 15 and four strengths, giving 32 conditions, and sixteen identifiers are shared
+with the larger design. Development used shallow profile 6 and backgrounds 0 to 2, so the evaluation changes backgrounds
+while reusing some water motion. The two test sizes should not be added as independent observations.
+
+\subsection{Quantitative Results Across Distortion Strengths}
+\begin{table}[t]
+\centering
+\caption{Earlier shallow-water test, 32 conditions, grayscale cropped scoring. Each cell gives PSNR (dB, \up) / LPIPS
+(\dn).}
+\label{tab:mfir32}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Low & Mid & High & Extreme \\
+\midrule
+1. median           & 31.30 / 0.110 & 22.76 / 0.398 & 19.01 / 0.588 & 16.69 / 0.654 \\
+2. registration     & 38.22 / 0.039 & 28.92 / 0.120 & \textbf{20.20} / 0.442 & \textbf{17.33} / 0.667 \\
+3. robust PCA       & 38.12 / 0.039 & 28.91 / 0.115 & 19.77 / 0.414 & 16.91 / 0.649 \\
+4a. fusion only     & 38.58 / 0.021 & 28.57 / 0.079 & 19.30 / 0.348 & 16.76 / 0.585 \\
+4b. realign + fusion& \textbf{38.86} / \textbf{0.017} & \textbf{28.93} / \textbf{0.067} & 19.05 / \textbf{0.321} & 16.74 / \textbf{0.582} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At weak shallow waves, the registration procedure gains 6.92~dB over the median. Realignment before fusion lowers LPIPS
+relative to fusion alone on all 32 clips. At extreme strength, registration has the highest PSNR but realign + fusion the
+lowest LPIPS. These grayscale cropped measurements differ from the RGB full-frame scoring below.
+
+\begin{table}[t]
+\centering
+\caption{Earlier optical pipeline, 128 conditions, RGB full-frame scoring. Each cell gives PSNR (dB, \up) / LPIPS (\dn).}
+\label{tab:mfir128}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Low & Mid & High & Extreme \\
+\midrule
+pixel average       & 26.22 / 0.207 & 20.45 / 0.442 & 17.34 / 0.617 & 14.96 / 0.686 \\
+median              & 28.52 / 0.168 & 21.40 / 0.405 & 17.70 / 0.575 & 15.06 / 0.656 \\
+registration        & 35.58 / 0.059 & 25.06 / 0.195 & \textbf{18.48} / 0.460 & \textbf{15.21} / 0.646 \\
+robust PCA          & 36.22 / 0.056 & \textbf{25.34} / 0.187 & 18.32 / 0.444 & 14.93 / 0.633 \\
+fusion only         & 35.37 / 0.038 & 24.59 / 0.150 & 17.57 / 0.397 & 14.38 / 0.597 \\
+realign + fusion    & \textbf{36.35} / \textbf{0.032} & 24.86 / \textbf{0.143} & 17.50 / \textbf{0.387} & 14.36 / \textbf{0.594} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across four wave families, realigned fusion gives the lowest mean LPIPS at each amplitude. At extreme strength its PSNR
+falls to 14.36~dB, below the 15.06~dB median. Registration followed by RPCA has the highest mid-strength mean PSNR. Scoring
+the same output by pixel error and by feature distance changes the preferred method.
+
+\subsection{Performance Across Different Wave Types}
+\begin{table}[t]
+\centering
+\caption{Wave-family breakdown. Cells give PSNR (dB, \up) / LPIPS (\dn).}
+\label{tab:waves}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{llcccc}
+\toprule
+Wave & Strength & Median & Registration & RPCA & Realign + fusion \\
+\midrule
+shallow & low     & 29.52 / 0.14 & 36.55 / 0.05 & 37.20 / 0.04 & 37.68 / 0.02 \\
+        & mid     & 21.87 / 0.41 & 26.78 / 0.15 & 27.07 / 0.14 & 27.04 / 0.09 \\
+        & high    & 17.85 / 0.60 & 18.90 / 0.49 & 18.48 / 0.46 & 17.99 / 0.39 \\
+        & extreme & 15.27 / 0.67 & 16.18 / 0.68 & 15.64 / 0.66 & 15.70 / 0.61 \\
+\midrule
+ocean   & low     & 32.13 / 0.11 & 37.64 / 0.04 & 38.47 / 0.04 & 40.55 / 0.02 \\
+        & mid     & 23.26 / 0.37 & 30.20 / 0.11 & 31.05 / 0.10 & 31.44 / 0.06 \\
+        & high    & 18.85 / 0.57 & 21.73 / 0.34 & 21.62 / 0.31 & 21.47 / 0.21 \\
+        & extreme & 15.99 / 0.65 & 17.34 / 0.62 & 16.96 / 0.59 & 17.07 / 0.51 \\
+\midrule
+ripple  & low     & 25.95 / 0.21 & 32.76 / 0.09 & 33.01 / 0.09 & 31.40 / 0.05 \\
+        & mid     & 20.21 / 0.43 & 21.03 / 0.34 & 20.94 / 0.33 & 18.85 / 0.28 \\
+        & high    & 17.17 / 0.57 & 16.65 / 0.56 & 16.64 / 0.56 & 14.91 / 0.54 \\
+        & extreme & 14.60 / 0.65 & 13.25 / 0.65 & 13.23 / 0.65 & 12.05 / 0.65 \\
+\midrule
+sine    & low     & 26.47 / 0.21 & 35.38 / 0.06 & 36.19 / 0.06 & 35.79 / 0.03 \\
+        & mid     & 20.27 / 0.42 & 22.21 / 0.19 & 22.30 / 0.18 & 22.11 / 0.15 \\
+        & high    & 16.93 / 0.57 & 16.62 / 0.46 & 16.53 / 0.45 & 15.63 / 0.41 \\
+        & extreme & 14.36 / 0.65 & 14.05 / 0.64 & 13.89 / 0.63 & 12.62 / 0.61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On low ocean waves, realigned fusion gains 2.91~dB over registration. On extreme ripple waves it loses 1.20~dB. The
+reversal is consistent with short, steep waves making local translations a poor model, although the table alone cannot
+attribute the whole difference to wavelength.
+
+\subsection{Comparison with Existing Methods}
+\begin{table}[t]
+\centering
+\caption{Published MFIR results~\cite{shugaev2026} and our earlier results on different condition sets. Cells give PSNR
+(dB, \up) / LPIPS (\dn).}
+\label{tab:published}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{lcccc}
+\toprule
+Method (conditions) & Low & Mid & High & Extreme \\
+\midrule
+Grid reg. (960) & 25.51 / 0.069 & 19.62 / 0.188 & 14.28 / 0.418 & 11.12 / 0.573 \\
+DATUM (960)             & 24.43 / 0.139 & 19.44 / 0.281 & 14.52 / 0.499 & 11.57 / 0.634 \\
+Realign + fusion (128) & 36.35 / 0.032 & 24.86 / 0.143 & 17.50 / 0.387 & 14.36 / 0.594 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The published values average the official 960 conditions, whereas we used 128. Differences in the sampled scenes and water
+profiles preclude a paired claim of superiority. In a separate matched rerun of the grid baseline on the 32 shallow
+conditions, our pipeline had higher PSNR on all 32 and lower LPIPS on 31. No learned model was retrained.
+
+\subsection{Results by Measured Displacement}
+\begin{table}[t]
+\centering
+\caption{MFIR results grouped by measured displacement. Entries give PSNR (dB, \up) / LPIPS (\dn).}
+\label{tab:bins}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+Motion & Clips & Median & Registration & Realign + fusion \\
+\midrule
+0 to 2 px   & 39 & 28.0 / 0.216 & 36.0 / 0.079 & 36.1 / 0.044 \\
+2 to 4 px   & 23 & 21.2 / 0.443 & 25.1 / 0.205 & 24.5 / 0.146 \\
+4 to 6 px   & 12 & 19.4 / 0.522 & 20.3 / 0.379 & 19.3 / 0.311 \\
+6 to 8 px   & 13 & 18.3 / 0.585 & 18.7 / 0.505 & 17.5 / 0.419 \\
+8 to 12 px  & 18 & 16.7 / 0.623 & 16.9 / 0.538 & 15.9 / 0.459 \\
+over 12 px  & 23 & 15.3 / 0.650 & 15.2 / 0.653 & 14.2 / 0.599 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The distortion bins use the average flow magnitude measured from the clean reference to the observed frames. This
+diagnostic differs from the imposed RMS in Figure~\ref{fig:sweep}. Registration remains ahead of the median in bin-mean PSNR
+through 8 to 12 pixels and falls just below it above 12 pixels. Our first-round flow proxy ranks clips with Spearman
+correlations of 0.96 on MFIR and 0.90 on public videos, but predicts loss to the median with only 65\% accuracy. These
+thresholds depend on image scale and wave family.

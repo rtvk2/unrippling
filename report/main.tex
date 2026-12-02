@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{cite}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+
+\definecolor{teal}{HTML}{174C50}
+\newcommand{\up}{$\uparrow$}
+\newcommand{\dn}{$\downarrow$}
+\DeclareMathOperator{\SVT}{SVT}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\Id}{\mathrm{I}}
+
+\tikzset{
+  box/.style={draw=teal, rounded corners=2pt, align=center, font=\small, inner sep=3pt, execute at begin node={\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax}},
+  arr/.style={-{Stealth[length=1.6mm]}, teal}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Un-Rippling}
+\rhead{Digital Image Processing}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+% Cover page: institution, course, title and authors. The title appears here only; the next page starts at the abstract.
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.6cm}
+{\large International Institute of Information Technology Hyderabad\par}
+\vspace{1.4cm}
+Digital Image Processing\\
+Course Project Report
+\vfill
+{\LARGE\bfseries Un-Rippling: Recovering Scenes Seen Through\\[2pt]Wavy Water Without Deep Learning\par}
+\vfill
+Submitted by:\\[8pt]
+\begin{tabular}{@{}ll@{}}
+Asritha Singam & 2025121014\\
+Sai Ritvik Uppuganti & 2025122012\\
+Mididoddi Sai Poojith & 2025122010
+\end{tabular}
+\vspace*{2.2cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\section*{Abstract}
+A printed line under moving water bends differently in successive frames, so averaging the frames reduces motion but
+spreads an edge across several positions. We recover a stationary grayscale scene by estimating a sampling map for
+each observation and combining the registered intensities. Temporal mean and median give two baselines. Two
+registration stages, dense polynomial optical flow and a sparse spatiotemporal Fourier field fitted to feature tracks
+by FISTA, each feed two reconstruction methods: robust principal component analysis (RPCA) and local patch fusion.
+Across six public sequences, Fourier registration with RPCA gives the highest mean PSNR (25.45~dB) and SSIM (0.8672) of
+eight methods, and dense flow with patch fusion gives the lowest mean VGG LPIPS (0.0941). At six pixels of imposed RMS
+displacement on a controlled scene, only six reliable tracks remain and Fourier patch fusion falls below the temporal
+mean. An earlier optical-flow study on 128 MFIR conditions found that patch realignment and selection lower perceptual
+distance even when severe ripples reduce pixel fidelity. On our own recording of a bottle label under visible ripples,
+registration lifts label-region PSNR from 20.5~dB (temporal median) to 23.4~dB and lowers LPIPS from 0.49 to 0.19.
+
+\medskip
+\noindent\textbf{Keywords:} refractive distortion, image restoration, optical flow, robust PCA, lucky patch fusion,
+sparse Fourier representation, FISTA.
+
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sec_intro_method}
+\input{sec_experiments}
+\input{sec_custom}
+\input{sec_end}
+
+\clearpage
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

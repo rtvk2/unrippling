@@ -4,7 +4,7 @@
 
 ![Middle: distorted text, reference, baselines and all six registered reconstructions](comparison/results/middle/4d86b0ef1cba/comparison.png)
 
-[Course report (PDF)](report.pdf) · [Results and image gallery](docs/experiments.md)
+[Course report (PDF)](report_.pdf) · [Results and image gallery](docs/experiments.md)
 
 ## How the five stages fit together
 
@@ -93,7 +93,7 @@ Stages 3 and 4 accept `--branch fourier` or `--branch optical_flow` and `--regis
 | comparison/ | Single-run plots, batch execution, combined tables and both four- and eight-method montages |
 | docs/ | Mathematical methodology, dataset information and experimental verification |
 | tests/ | Automated tests for all five stages |
-| report.pdf | Final course project report |
+| report_.pdf | Final course project report |
 | requirements.txt, pyproject.toml | Dependencies, install and test configuration |
 
 [Pipeline mathematics and references](docs/pipeline.md) · [Cross-branch audit](docs/branch_comparison.md) · [Tests](docs/test_summary.txt)
